@@ -1,22 +1,25 @@
 # ACEest Gym Management System
 
+## v2.0.0
+
 ## Project Overview
 
-This is a simple Flask-based web application for ACEest Functional Fitness & Gym. The application displays different fitness program plans including workout schedules and nutrition information for Fat Loss, Muscle Gain, and Beginner programs. It demonstrates basic DevOps practices including version control, testing, containerization, and CI/CD.
+This is a Flask-based web application for managing clients at ACEest Functional Fitness & Gym. The application allows saving and loading client profiles, calculating daily calorie needs based on fitness programs (Fat Loss, Muscle Gain, Beginner), and tracking weekly progress adherence. It demonstrates basic DevOps practices including version control, testing, containerization, and CI/CD.
 
 ## Technologies Used
 
 - **Flask**: Web framework for Python
+- **SQLite**: Database for storing client data and progress
 - **Python 3.10**: Programming language
 - **Docker**: Containerization platform
 - **pytest**: Unit testing framework
-- **GitHub Actions**: Continuous Integration (planned)
-- **Jenkins**: Build automation (planned)
+- **GitHub Actions**: Continuous Integration
 
 ## Features
 
-- Interactive program selection (Fat Loss, Muscle Gain, Beginner)
-- Dynamic display of workout schedules and nutrition plans
+- Client profile management (save/load client data)
+- Automatic calorie calculation based on weight and program type
+- Weekly progress tracking with adherence percentage
 - Responsive web interface with custom styling
 - Containerized deployment with Docker
 - Unit tests for core functionality
@@ -44,10 +47,11 @@ The application will be accessible at `http://localhost:5001` with the same func
 ## How to Run Tests Manually
 
 1. Install dependencies: `pip install -r requirements.txt`
-2. Run pytest from the project root so that Python can locate `app.py`
+2. Run pytest from the project root: `python3 -m pytest`
 3. Tests will verify the app functionality, including:
    - Home page loads correctly
-   - Program selection works for Fat Loss, Muscle Gain, and Beginner programs
+   - Client data saving and loading
+   - Progress tracking
    - Correct workout and diet information is displayed
    - Static CSS files are served properly
 
@@ -87,10 +91,3 @@ Jenkins can be configured to automate the build process:
 2. **Install dependencies**: Run `pip install -r requirements.txt` in a build step.
 3. **Run tests**: Execute `pytest` to validate the application.
 4. **Build the Docker image**: Run `docker build -t aceest-gym .` to create the container image.
-
-## Explanation of Version Control Strategy
-
-- **Version 1.0**: Initial commit with basic functionality.
-- **Future versions**: Newer versions will be pushed to simulate software evolution, such as adding features or fixing bugs.
-- **CI/CD Triggers**: Each push to the repository triggers the GitHub Actions pipeline, ensuring automated testing and building.
-- **Branching**: Use feature branches for development, merging to main after review.

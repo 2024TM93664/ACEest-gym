@@ -16,27 +16,59 @@ def test_home_get(client):
     """Test GET request to home page"""
     response = client.get('/')
     assert response.status_code == 200
-    assert b'ACEest FUNCTIONAL FITNESS' in response.data
-    assert b'Client Profile' in response.data
+    assert b'ACEest Functional Fitness System' in response.data
+    assert b'Client Summary' in response.data
 
-def test_home_post_fat_loss(client):
-    """Test POST request with Fat Loss program selection"""
-    response = client.post('/', data={'program': 'Fat Loss (FL)'})
+def test_save_client(client):
+    """Test saving a new client"""
+    response = client.post('/', data={
+        'action': 'save_client',
+        'name': 'John Doe',
+        'age': '25',
+        'weight': '70',
+        'program': 'Fat Loss (FL)'
+    })
     assert response.status_code == 200
-    assert b'ACEest FUNCTIONAL FITNESS' in response.data
-    assert b'Back Squat' in response.data
+    assert b'Client data saved successfully.' in response.data
 
-def test_home_post_muscle_gain(client):
-    """Test POST request with Muscle Gain program selection"""
-    response = client.post('/', data={'program': 'Muscle Gain (MG)'})
+def test_load_client(client):
+    """Test loading an existing client"""
+    # First save a client
+    client.post('/', data={
+        'action': 'save_client',
+        'name': 'Jane Doe',
+        'age': '30',
+        'weight': '65',
+        'program': 'Muscle Gain (MG)'
+    })
+    # Then load it
+    response = client.post('/', data={
+        'action': 'load_client',
+        'name': 'Jane Doe'
+    })
     assert response.status_code == 200
-    assert b'Squat 5x5' in response.data
+    assert b'Jane Doe' in response.data
+    assert b'30' in response.data
+    assert b'2275' in response.data
 
-def test_home_post_beginner(client):
-    """Test POST request with Beginner program selection"""
-    response = client.post('/', data={'program': 'Beginner (BG)'})
+def test_load_nonexistent_client(client):
+    """Test loading a client that doesn't exist"""
+    response = client.post('/', data={
+        'action': 'load_client',
+        'name': 'Nonexistent'
+    })
     assert response.status_code == 200
-    assert b'Circuit Training' in response.data
+    assert b'Client not found.' in response.data
+
+def test_save_progress(client):
+    """Test saving weekly progress"""
+    response = client.post('/', data={
+        'action': 'save_progress',
+        'name': 'John Doe',
+        'adherence': '85'
+    })
+    assert response.status_code == 200
+    assert b'Weekly progress saved.' in response.data
 
 def test_static_css_loaded(client):
     """Test that static CSS file is served correctly"""

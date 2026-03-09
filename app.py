@@ -1,47 +1,116 @@
 from flask import Flask, render_template, request
+import sqlite3
+from datetime import datetime
 
 app = Flask(__name__)
 
+DB_NAME = "aceest_fitness.db"
+
 programs = {
-    "Fat Loss (FL)": {
-        "workout": "\nMon: 5x5 Back Squat + AMRAP\nTue: EMOM 20min Assault Bike\nWed: Bench Press + 21-15-9\nThu: 10RFT Deadlifts/Box Jumps\nFri: 30min Active Recovery",
-        "diet": "\nB: 3 Egg Whites + Oats Idli\nL: Grilled Chicken + Brown Rice\nD: Fish Curry + Millet Roti\nTarget: 2,000 kcal",
-        "color": "#e74c3c"
-    },
-    "Muscle Gain (MG)": {
-        "workout": "\nMon: Squat 5x5\nTue: Bench 5x5\nWed: Deadlift 4x6\nThu: Front Squat 4x8\nFri: Incline Press 4x10\nSat: Barbell Rows 4x10",
-        "diet": "\nB: 4 Eggs + PB Oats\nL: Chicken Biryani (250g Chicken)\nD: Mutton Curry + Jeera Rice\nTarget: 3,200 kcal",
-        "color": "#2ecc71"
-    },
-    "Beginner (BG)": {
-        "workout": "\nCircuit Training: Air Squats, Ring Rows, Push-ups.\nFocus: Technique Mastery & Form (90% Threshold)",
-        "diet": "\nB: 3 Egg Whites + Oats Idli\nL: Grilled Chicken + Brown Rice\nD: Fish Curry + Millet Roti\nTarget: 2,000 kcal",
-        "color": "#3498db"
-    }
+    "Fat Loss (FL)": {"factor": 22},
+    "Muscle Gain (MG)": {"factor": 35},
+    "Beginner (BG)": {"factor": 26}
 }
 
+# ---------- DATABASE ----------
+def init_db():
+    conn = sqlite3.connect(DB_NAME)
+    cur = conn.cursor()
+
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS clients (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT UNIQUE,
+            age INTEGER,
+            weight REAL,
+            program TEXT,
+            calories INTEGER
+        )
+    """)
+
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS progress (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            client_name TEXT,
+            week TEXT,
+            adherence INTEGER
+        )
+    """)
+
+    conn.commit()
+    conn.close()
+
+init_db()
+
+
+# ---------- HOME ----------
 @app.route("/", methods=["GET", "POST"])
 def index():
-    selected = None
-    workout = ""
-    diet = ""
-    color = "white"
+    summary = ""
 
     if request.method == "POST":
-        selected = request.form.get("program")
-        if selected in programs:
-            workout = programs[selected]["workout"]
-            diet = programs[selected]["diet"]
-            color = programs[selected]["color"]
+        action = request.form.get("action")
+        name = request.form.get("name")
+        age = request.form.get("age")
+        weight = request.form.get("weight")
+        program = request.form.get("program")
+        adherence = request.form.get("adherence")
 
-    return render_template(
-        "index.html",
-        programs=programs,
-        selected=selected,
-        workout=workout,
-        diet=diet,
-        color=color
-    )
+        conn = sqlite3.connect(DB_NAME)
+        cur = conn.cursor()
+
+        # SAVE CLIENT
+        if action == "save_client":
+
+            calories = int(float(weight) * programs[program]["factor"])
+
+            cur.execute("""
+                INSERT OR REPLACE INTO clients
+                (name, age, weight, program, calories)
+                VALUES (?, ?, ?, ?, ?)
+            """, (name, age, weight, program, calories))
+
+            conn.commit()
+            summary = "Client data saved successfully."
+
+        # LOAD CLIENT
+        elif action == "load_client":
+
+            cur.execute("SELECT * FROM clients WHERE name=?", (name,))
+            row = cur.fetchone()
+
+            if row:
+                _, name, age, weight, program, calories = row
+
+                summary = f"""
+CLIENT PROFILE
+--------------
+Name     : {name}
+Age      : {age}
+Weight   : {weight} kg
+Program  : {program}
+Calories : {calories} kcal/day
+"""
+            else:
+                summary = "Client not found."
+
+        # SAVE PROGRESS
+        elif action == "save_progress":
+
+            week = datetime.now().strftime("Week %U - %Y")
+
+            cur.execute("""
+                INSERT INTO progress (client_name, week, adherence)
+                VALUES (?, ?, ?)
+            """, (name, week, adherence))
+
+            conn.commit()
+            summary = "Weekly progress saved."
+
+        conn.close()
+
+    return render_template("index.html", programs=programs, summary=summary)
+
 
 if __name__ == "__main__":
-    app.run(host='0.0.0.0', port=5001, debug=True )
+    app.run(host='0.0.0.0', port=5001, debug=True)
