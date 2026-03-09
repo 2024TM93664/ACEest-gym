@@ -1,6 +1,9 @@
 # ACEest Gym Management System
 
-## v2.0.0
+## v2.0.0 - Major update introducing client management system and database integration
+- Added SQLite database integration for persistent client data storage
+- Implemented client management features including create, load, and update operations
+- Implemented automatic calorie calculation based on selected training program
 
 ## Project Overview
 
