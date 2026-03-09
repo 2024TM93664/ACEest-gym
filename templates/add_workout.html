@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Workout</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>Add Workout for {{ client }}</header>
+    <div class="container">
+        <form method="POST">
+            <label>Date (YYYY-MM-DD)</label>
+            <input type="date" name="date" required>
+            <label>Workout Type</label>
+            <select name="workout_type" required>
+                <option value="Strength">Strength</option>
+                <option value="Hypertrophy">Hypertrophy</option>
+                <option value="Cardio">Cardio</option>
+                <option value="Mobility">Mobility</option>
+            </select>
+            <label>Duration (min)</label>
+            <input type="number" name="duration" required>
+            <label>Notes</label>
+            <input type="text" name="notes">
+            <button type="submit">Save Workout</button>
+        </form>
+        <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+    </div>
+</body>
+</html>
