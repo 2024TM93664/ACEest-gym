@@ -1,5 +1,10 @@
 # ACEest Gym Management System
 
+## v1.0.0 - Initial release of ACEest gym flask web application
+- Added HTML templates, static CSS, app.py for the ACEest fitness dashboard.
+- Implemented pytest test suite
+- Added Dockerfile for containerized deployment
+
 ## Project Overview
 
 This is a simple Flask-based web application for ACEest Functional Fitness & Gym. The application displays different fitness program plans including workout schedules and nutrition information for Fat Loss, Muscle Gain, and Beginner programs. It demonstrates basic DevOps practices including version control, testing, containerization, and CI/CD.
