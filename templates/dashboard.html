@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ACEest Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>ACEest Dashboard ({{ role }}) - <a href="{{ url_for('logout') }}">Logout</a></header>
+    <div class="container">
+        <div class="left">
+            <form method="POST" action="{{ url_for('load_client') }}">
+                <label>Select Client</label>
+                <select name="client">
+                    <option value="">-- Select --</option>
+                    {% for client in clients %}
+                    <option value="{{ client }}">{{ client }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit">Load Client</button>
+            </form>
+            <form method="POST" action="{{ url_for('add_client') }}">
+                <label>Add/Save Client</label>
+                <input type="text" name="name" placeholder="Client Name" required>
+                <button type="submit">Add Client</button>
+            </form>
+            <form method="POST" action="{{ url_for('check_membership') }}">
+                <button type="submit">Check Membership</button>
+            </form>
+            <a href="{{ url_for('add_workout') }}"><button type="button">Add Workout</button></a>
+        </div>
+        <div class="right">
+            <h3>Client Summary</h3>
+            <pre id="summary">{{ summary }}</pre>
+            <h3>Workouts</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Duration (min)</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for workout in workouts %}
+                    <tr>
+                        <td>{{ workout[0] }}</td>
+                        <td>{{ workout[1] }}</td>
+                        <td>{{ workout[2] }}</td>
+                        <td>{{ workout[3] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
